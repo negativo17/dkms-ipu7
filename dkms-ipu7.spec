@@ -1,0 +1,59 @@
+%global commit ba5db745b26e54abbe459e1a38ff1d22d0fe0caa
+%global shortcommit %{sub %{commit} 1 7}
+%global date 20260630
+
+%global debug_package %{nil}
+%global dkms_name ipu7
+
+Name:       dkms-%{dkms_name}
+Version:    0^%{date}git%{shortcommit}
+Release:    1%{?dist}
+Summary:    Kernel drivers for the IPU7 and sensors
+License:    GPLv2
+URL:        https://github.com/intel/ipu7-drivers
+BuildArch:  noarch
+
+Source0:    %{url}/archive/%{commit}.tar.gz#/ipu7-drivers-%{shortcommit}.tar.gz
+
+Provides:   %{dkms_name}-kmod = %{version}
+Requires:   dkms
+
+%description
+Kernel drivers for the IPU7 and sensors. It supports MIPI cameras through the
+IPU7 on Intel Lunar Lake and Panther Lake platforms.
+
+On kernels that already ship the intel-ipu7 and intel-ipu7-isys modules, only
+the out-of-tree intel-ipu7-psys module is built.
+
+%prep
+%autosetup -p1 -n ipu7-drivers-%{commit}
+rm -fr .github
+
+sed -i \
+    -e 's/PACKAGE_NAME=.*/PACKAGE_NAME=%{dkms_name}/g' \
+    -e 's/PACKAGE_VERSION=.*/PACKAGE_VERSION=%{version}/g' \
+    dkms.conf
+
+%build
+
+%install
+# Create empty tree:
+mkdir -p %{buildroot}%{_usrsrc}/%{dkms_name}-%{version}/
+cp -fr * %{buildroot}%{_usrsrc}/%{dkms_name}-%{version}/
+
+%post
+dkms add -m %{dkms_name} -v %{version} -q || :
+# Rebuild and make available for the currently running kernel:
+dkms build -m %{dkms_name} -v %{version} -q || :
+dkms install -m %{dkms_name} -v %{version} -q --force || :
+
+%preun
+# Remove all versions from DKMS registry:
+dkms remove -m %{dkms_name} -v %{version} -q --all || :
+
+%files
+%{_usrsrc}/%{dkms_name}-%{version}
+
+%changelog
+* Wed Jul 08 2026 Simone Caronni <negativo17@gmail.com> - 0^20260630gitba5db74-1
+- First build.
