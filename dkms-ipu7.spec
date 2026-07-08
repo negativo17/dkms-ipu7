@@ -7,7 +7,7 @@
 
 Name:       dkms-%{dkms_name}
 Version:    0^%{date}git%{shortcommit}
-Release:    1%{?dist}
+Release:    2%{?dist}
 Summary:    Kernel drivers for the IPU7 and sensors
 License:    GPLv2
 URL:        https://github.com/intel/ipu7-drivers
@@ -17,6 +17,7 @@ Source0:    %{url}/archive/%{commit}.tar.gz#/ipu7-drivers-%{shortcommit}.tar.gz
 
 Provides:   %{dkms_name}-kmod = %{version}
 Requires:   dkms
+Requires:   dkms-vision
 
 %description
 Kernel drivers for the IPU7 and sensors. It supports MIPI cameras through the
@@ -55,5 +56,8 @@ dkms remove -m %{dkms_name} -v %{version} -q --all || :
 %{_usrsrc}/%{dkms_name}-%{version}
 
 %changelog
+* Wed Jul 08 2026 Simone Caronni <negativo17@gmail.com> - 0^20260630gitba5db74-2
+- Require dkms-vision (Intel CVS kernel module).
+
 * Wed Jul 08 2026 Simone Caronni <negativo17@gmail.com> - 0^20260630gitba5db74-1
 - First build.
