@@ -7,7 +7,7 @@
 
 Name:       dkms-%{dkms_name}
 Version:    0^%{date}git%{shortcommit}
-Release:    1%{?dist}
+Release:    2%{?dist}
 Summary:    Kernel drivers for the IPU7 and sensors
 License:    GPLv2
 URL:        https://github.com/intel/ipu7-drivers
@@ -17,6 +17,8 @@ Source0:    %{url}/archive/%{commit}.tar.gz#/ipu7-drivers-%{shortcommit}.tar.gz
 
 Provides:   %{dkms_name}-kmod = %{version}
 Requires:   dkms
+Requires(post): dkms
+Requires(preun): dkms
 # The Intel CVS (intel_cvs) sensing controller is in the kernel since 7.2, so it
 # is no longer built out of tree; the IPU7 still needs it to get the sensor
 # handed over from the controller.
@@ -59,6 +61,9 @@ dkms remove -m %{dkms_name} -v %{version} -q --all || :
 %{_usrsrc}/%{dkms_name}-%{version}
 
 %changelog
+* Mon Nov 30 2026 Simone Caronni <negativo17@gmail.com> - 0^20261123gitbe28ac0-2
+- Require dkms for the scriptlets.
+
 * Mon Nov 30 2026 Simone Caronni <negativo17@gmail.com> - 0^20261123gitbe28ac0-1
 - Update to latest snapshot.
 
